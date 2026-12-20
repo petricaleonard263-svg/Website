@@ -57,8 +57,19 @@ class GZSExport(bpy.types.Operator,ExportHelper):
     bl_idname='export_scene.gzs'; bl_label='Export protected GZS'; filename_ext='.gzs'
     filter_glob: StringProperty(default='*.gzs',options={'HIDDEN'})
     password: StringProperty(name='Password',subtype='PASSWORD',options={'SKIP_SAVE'})
-    confirm: StringProperty(name='Confirm',subtype='PASSWORD',options={'SKIP_SAVE'})
+    confirm: StringProperty(name='Confirm Password',subtype='PASSWORD',options={'SKIP_SAVE'})
     selected_only: BoolProperty(name='Selected only',default=False)
+    def invoke(self,context,event):
+        self.password=self.confirm=''
+        return ExportHelper.invoke(self,context,event)
+    def draw(self,context):
+        box=self.layout.box()
+        box.label(text='Password Protection',icon='LOCKED')
+        box.prop(self,'password')
+        box.prop(self,'confirm')
+        if self.password and self.password!=self.confirm:
+            box.label(text='Passwords do not match',icon='ERROR')
+        self.layout.prop(self,'selected_only')
     def execute(self,context):
         try:
             if not self.password: raise ValueError('Enter a password')
